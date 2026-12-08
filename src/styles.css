@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 24px 64px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fb; color: #1c1e21; }
+main { max-width: 1040px; margin: 0 auto; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 36px 0 10px; }
+h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+a { color: #4356f3; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; background: #eef0f6; padding: 1px 5px; border-radius: 5px; }
+.meta { color: #65676b; font-size: 13px; margin-top: 4px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+button, select, input { font: inherit; font-size: 14px; height: 38px; border-radius: 10px; border: 1px solid #d8dbe3; background: #fff; padding: 0 14px; }
+button { cursor: pointer; font-weight: 600; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+button.primary { background: #4356f3; border-color: #4356f3; color: #fff; }
+h2 select { height: 30px; font-size: 13px; padding: 0 8px; font-weight: 400; }
+input { width: 240px; }
+
+.tabs { display: flex; gap: 4px; margin: 20px 0 18px; border-bottom: 1px solid #e3e6ee; }
+.tabs button { border: 0; background: none; border-radius: 0; height: 40px; padding: 0 14px; color: #65676b; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.active { color: #1c1e21; border-bottom-color: #4356f3; }
+
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #fff; border: 1px solid #e3e6ee; border-radius: 14px; padding: 16px; }
+.keys label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.keys input { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.keys .row, .keys .hint { grid-column: 1 / -1; }
+.hint, .explain { color: #65676b; font-size: 13px; line-height: 1.55; margin: 0; }
+.explain { margin: -2px 0 10px; }
+.popup-hint { margin-top: 8px; }
+.explain.lead { margin: 18px 0 0; color: #3c3f45; }
+.code-note { margin: 12px 0 0; }
+
+.placeholder { background: #fff; border: 1px dashed #d8dbe3; border-radius: 14px; padding: 36px; text-align: center; color: #8a8d93; font-size: 14px; }
+.placeholder.error { color: #b91c1c; text-align: left; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+
+.code { margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid #1f2433; background: #141824; }
+.code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; background: #1c2130; color: #a9b1c6; font-size: 12px; font-weight: 600; }
+.code-head button { height: 26px; font-size: 12px; padding: 0 10px; border-radius: 7px; background: #2a3044; border-color: #2a3044; color: #dfe3ee; }
+.code pre { margin: 0; padding: 14px 16px; overflow: auto; color: #e6e9f2; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.code code { background: none; padding: 0; font-size: inherit; }
+.code-head .row { gap: 6px; }
+.code-head button.save { background: #4356f3; border-color: #4356f3; color: #fff; }
+.code-head button.save:disabled { background: #2a3044; border-color: #2a3044; color: #6f7790; opacity: 1; }
+.code-head .edited { font-style: normal; font-weight: 500; color: #f5c46b; }
+.code.editable:focus-within { border-color: #4356f3; }
+.code textarea { display: block; width: 100%; margin: 0; padding: 14px 16px; border: 0; border-radius: 0; background: transparent; color: #e6e9f2; caret-color: #fff; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow: auto; tab-size: 2; resize: vertical; outline: none; }
+.code-error { margin: 0; padding: 10px 16px; border-top: 1px solid #5c2733; background: #3a1d24; color: #ffb4bd; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+
+.log { background: #fff; border: 1px solid #e3e6ee; border-radius: 10px; padding: 10px 12px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 48px; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+.ok { color: #166534; }
+.error { color: #b91c1c; }
+
+.guide .lead { color: #3c3f45; font-size: 14px; line-height: 1.6; margin: 0 0 18px; }
+.step { background: #fff; border: 1px solid #e3e6ee; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+.step p { color: #3c3f45; font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
+.step img { display: block; max-width: 100%; border: 1px solid #e3e6ee; border-radius: 10px; }
+.step img.narrow { max-width: 420px; }
+.step img + img { margin-top: 12px; }
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #4356f3; color: #fff; font-size: 12px; flex: none; }
+
+.sdk-tabs { max-width: 1040px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sdk-tabs .brand { font-size: 13px; font-weight: 600; color: #65676b; letter-spacing: 0.01em; }
+.sdk-switch { display: inline-flex; gap: 4px; padding: 4px; background: #e9ecf3; border-radius: 12px; }
+.sdk-switch button { height: 34px; border: 0; background: none; color: #4b4f56; border-radius: 9px; padding: 0 16px; }
+.sdk-switch button.active { background: #fff; color: #1c1e21; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12); }
+
+.keys.two { grid-template-columns: repeat(2, 1fr); }
+
+.result { margin-top: 12px; background: #fff; border: 1px solid #e3e6ee; border-left-width: 4px; border-radius: 10px; overflow: hidden; }
+.result.success { border-left-color: #16a34a; }
+.result.error { border-left-color: #dc2626; }
+.result.cancel { border-left-color: #d0d4dd; }
+.result-head { padding: 8px 12px; font-size: 12px; font-weight: 600; color: #3c3f45; border-bottom: 1px solid #eef0f4; }
+.result pre { margin: 0; padding: 10px 12px; max-height: 280px; overflow: auto; color: #1c1e21; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }

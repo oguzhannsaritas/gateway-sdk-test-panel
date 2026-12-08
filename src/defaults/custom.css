@@ -1,0 +1,3 @@
+:host { --gw-primary: #b4532a; --gw-r-lg: 12px; }
+:host(gateway-insight) [part~="card-value"] { color: var(--gw-primary); }
+:host(gateway-insight) [part~="chart-line"] { stroke-width: 3; }

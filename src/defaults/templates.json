@@ -1,0 +1,22 @@
+{
+  "templates": [
+    {
+      "name": "order_shipped",
+      "language": "tr",
+      "category": "utility",
+      "header": "Siparişin yolda",
+      "body": "Merhaba {{1}}, {{2}} numaralı siparişin kargoya verildi.",
+      "samples": ["Ece", "100245"],
+      "buttons": [{ "kind": "url", "label": "Kargoyu izle", "value": "https://example.com/track" }]
+    },
+    {
+      "name": "order_shipped",
+      "language": "en_US",
+      "category": "utility",
+      "header": "Your order is on its way",
+      "body": "Hi {{1}}, your order {{2}} has shipped.",
+      "samples": ["Emma", "100245"],
+      "buttons": [{ "kind": "url", "label": "Track it", "value": "https://example.com/track" }]
+    }
+  ]
+}

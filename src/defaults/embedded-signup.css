@@ -1,0 +1,9 @@
+/* Loaded into each Embedded Signup modal's shadow root, after the SDK's own CSS. */
+:host {
+  --gw-primary: #b4532a;
+  --gw-radius-lg: 12px;
+}
+
+.modal {
+  border: 1px solid rgba(15, 42, 30, 0.12);
+}

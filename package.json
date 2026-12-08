@@ -1,0 +1,25 @@
+{
+  "name": "gateway-panel-sdk-test",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A small React test panel for the Gateway Panel SDK and the Embedded Signup SDK, loaded from the CDN",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sucrase": "^3.35.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.2.0",
+    "vite": "^7.3.8"
+  }
+}
