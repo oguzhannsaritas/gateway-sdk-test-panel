@@ -18,3 +18,22 @@ export function store(key, value) {
 
 /** `state` without `name`: for the setters of the editors' maps. */
 export const without = (name) => ({ [name]: _removed, ...rest }) => rest;
+
+/** This browser tab only (sessionStorage): what a reload keeps, such as the open tab. */
+export function readSession(key) {
+    try {
+        return sessionStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+/** null removes it. */
+export function storeSession(key, value) {
+    try {
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, value);
+    } catch {
+        // Storage blocked: a reload opens the default tab.
+    }
+}

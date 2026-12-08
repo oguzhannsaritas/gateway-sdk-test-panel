@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { config, sdk, sdkForCode, Locale, addSecretKeyToSessionCalls, log, history, onLog } from './gateway.js';
+import { config, sdk, sdkForCode, Locale, takeLoadedSdk, addSecretKeyToSessionCalls, log, history, onLog } from './gateway.js';
 import { CodeBlock } from './CodeBlock.jsx';
 import { Guide } from './Guide.jsx';
-import { readStored, store, without } from './storage.js';
+import { readStored, store, without, readSession, storeSession } from './storage.js';
 import { FILES, importsFor, runModule, CodeErrorBoundary } from './playground.jsx';
-import { scriptSnippet, initSnippet, insightSnippet, popupSnippet, backendSnippet } from './snippets.js';
+import { initSnippet, insightSnippet, popupSnippet, backendSnippet } from './snippets.js';
+import { SDK_SCRIPTS, loadedFrom, scriptSrc, swapSdk } from './sdkScripts.js';
 import defaultCss from './defaults/custom.css?raw';
 import defaultLibrary from './defaults/templates.json?raw';
 
 // Kept in this browser for the next visit: the publishable key and App ID, and every editor's
 // saved text. The secret key is kept nowhere: only in memory while the page is open.
 const SAVED = 'gateway-panel-sdk-test:keys';
-const EDITS = 'gateway-panel-sdk-test:edits';
+const EDITS = SDK_SCRIPTS.panel.storeKey;
+const TAB = 'gateway-panel-sdk-test:tab'; // sessionStorage: a reload keeps the open tab
 const PLACEHOLDERS = { publishableKey: 'pb_xxxx', appId: 'app_xxxx' };
 
 const saved = readStored(SAVED);
@@ -25,6 +27,7 @@ const SITE_FILES = {
 /** The editors' starting code for these keys. */
 function startingCode(keys) {
     return {
+        html: SDK_SCRIPTS.panel.starting,
         gateway: initSnippet({ ...config, ...keys }),
         insight: insightSnippet(keys),
         popups: popupSnippet(keys),
@@ -48,7 +51,10 @@ function withKeys(edits, from, to) {
 }
 
 export function App() {
-    const [tab, setTab] = useState(saved.publishableKey ? 'test' : 'guide');
+    const [tab, setTab] = useState(() => {
+        const kept = readSession(TAB);
+        return kept === 'guide' || kept === 'test' ? kept : saved.publishableKey ? 'test' : 'guide';
+    });
     const [events, setEvents] = useState(() => [...history]);
     const [form, setForm] = useState({ publishableKey: saved.publishableKey ?? '', appId: saved.appId ?? '', secretKey: '' });
     const [connection, setConnection] = useState(null); // { publishableKey, appId }
@@ -64,6 +70,7 @@ export function App() {
     useEffect(() => onLog((entry) => setEvents((list) => [entry, ...list].slice(0, 100))), []);
     useEffect(() => addSecretKeyToSessionCalls(() => secretKey.current), []);
     useEffect(() => store(EDITS, edits), [edits]);
+    useEffect(() => storeSession(TAB, tab), [tab]);
 
     // The server keeps saved files in memory only: send this browser's again.
     useEffect(() => {
@@ -187,6 +194,50 @@ export function App() {
         if (connection) run(name, { source });
     };
 
+    /**
+     * Loads the SDK from another address in place (no page reload) and, when connected, runs
+     * gateway.js again with it. Returns false and shows the message under index.html if the
+     * address did not load: the SDK already on the page keeps working.
+     */
+    const loadSdkFrom = async (url, edited) => {
+        if (url === loadedFrom.panel.url) return true;
+        log('', `SDK yükleniyor: ${url}`);
+        try {
+            await swapSdk('panel', url, edited);
+        } catch (error) {
+            setFileErrors((current) => ({ ...current, html: error.message }));
+            log('error', error.message);
+            return false;
+        }
+        takeLoadedSdk();
+        if (connection) run('gateway');
+        return true;
+    };
+
+    /** Kaydet on index.html: a new address swaps the SDK, then the text is kept. */
+    const saveScript = async () => {
+        const text = shownCode('html');
+        let url;
+        try {
+            url = scriptSrc(text);
+        } catch (error) {
+            setFileErrors((current) => ({ ...current, html: error.message }));
+            return;
+        }
+        const sameUrl = url === loadedFrom.panel.url;
+        if (!(await loadSdkFrom(url, text !== starting.html))) return;
+        keep('html', text);
+        setFileErrors(without('html'));
+        if (sameUrl) log('ok', 'index.html kaydedildi; SDK adresi aynı.');
+    };
+
+    const resetScript = async () => {
+        if (!(await loadSdkFrom(SDK_SCRIPTS.panel.defaultUrl, false))) return;
+        setEdits(without('html'));
+        setDrafts(without('html'));
+        setFileErrors(without('html'));
+    };
+
     /** Calls one of popups.js's exports from a button. */
     const call = (name, args = [], then) => {
         const fn = program.popups?.[name];
@@ -307,12 +358,13 @@ export function App() {
 
                 <h2>1. SDK'yı yükleyin ve başlatın</h2>
                 <p className="explain">
-                    Script etiketi <code>window.GatewayPanel</code>'i kurar. <code>init</code> sayfa başına bir kez çağrılır;
+                    Script etiketi <code>window.GatewayPanel</code>'i kurar. Yeni bir sürümü denemek için adresi değiştirip
+                    kaydedin: SDK sayfa yenilenmeden o sürümle değişir, bağlıysanız kod yeni sürümle yeniden çalışır. <code>init</code> sayfa başına bir kez çağrılır;
                     <code>fetchSessionToken</code> her bileşenin ilk isteğinden önce backend'inizden token ister.
                     init'e eklenebilecekler: <code>theme</code>, <code>assets</code>, <code>customCssUrl</code>,{' '}
                     <code>customTemplateLibraryUrl</code>, <code>debug</code>.
                 </p>
-                <CodeBlock title="index.html" code={scriptSnippet(values)} />
+                <CodeBlock title="index.html" {...editor('html')} onSave={saveScript} onReset={resetScript} error={fileErrors.html} />
                 <CodeBlock
                     title={FILES.gateway}
                     {...editor('gateway')}

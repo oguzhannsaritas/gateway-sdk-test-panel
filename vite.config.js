@@ -22,7 +22,7 @@ import react from '@vitejs/plugin-react';
 
 const PRODUCTION_ORIGIN = 'https://public-api.gateway.connexease.com';
 const PRODUCTION_API = `${PRODUCTION_ORIGIN}/api/v1/sdk`;
-const DEFAULT_SDK_URL = 'https://d38joj22zi0xe8.cloudfront.net/gateway-panel-sdk/v0.1.0/sdk.js';
+const DEFAULT_SDK_URL = 'https://d38joj22zi0xe8.cloudfront.net/gateway-panel-sdk/v1.0.1-beta/sdk.js';
 const DEFAULT_ES_SDK_URL = 'https://d38joj22zi0xe8.cloudfront.net/embedded-signup/v1.0.7/sdk.js';
 const SESSION_PATH = '/api/gateway-panel/session';
 const ES_SESSION_PATH = '/api/embedded-signup/session';
@@ -241,11 +241,6 @@ function gatewayTestSite({ sdkUrl, apiBaseUrl, esSdkUrl, esApiBaseUrl }) {
         configurePreviewServer(server) {
             server.middlewares.use(middleware);
         },
-        // The SDKs' script tags in index.html, as customers write them (SDK_URL, ES_SDK_URL in .env).
-        transformIndexHtml: {
-            order: 'pre',
-            handler: (html) => html.replace('%SDK_URL%', escapeAttribute(sdkUrl)).replace('%ES_SDK_URL%', escapeAttribute(esSdkUrl)),
-        },
     };
 }
 
@@ -306,8 +301,4 @@ function errorCode(text) {
 
 function sendJson(res, status, body) {
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(body));
-}
-
-function escapeAttribute(value) {
-    return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }

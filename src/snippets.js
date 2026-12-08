@@ -1,7 +1,7 @@
 // The code under each section of the test panel: what a customer writes for the same result,
 // with the values typed at the top (never the secret key). gateway.js, WhatsAppInsight.jsx,
-// popups.js and embedded-signup.js are the editors' starting code and run as typed; index.html
-// and server.js are shown only.
+// popups.js and embedded-signup.js are the editors' starting code and run as typed. index.html
+// is an editor too: the page loads the SDK from its src (src/sdkScripts.js). server.js is shown only.
 
 const show = (value, placeholder) => value || placeholder;
 

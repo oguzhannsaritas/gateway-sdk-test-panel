@@ -59,7 +59,8 @@ input { width: 240px; }
 .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #4356f3; color: #fff; font-size: 12px; flex: none; }
 
 .sdk-tabs { max-width: 1040px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.sdk-tabs .brand { font-size: 13px; font-weight: 600; color: #65676b; letter-spacing: 0.01em; }
+.sdk-tabs .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #65676b; letter-spacing: 0.01em; }
+.sdk-tabs .brand img { display: block; border-radius: 7px; }
 .sdk-switch { display: inline-flex; gap: 4px; padding: 4px; background: #e9ecf3; border-radius: 12px; }
 .sdk-switch button { height: 34px; border: 0; background: none; color: #4b4f56; border-radius: 9px; padding: 0 16px; }
 .sdk-switch button.active { background: #fff; color: #1c1e21; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12); }

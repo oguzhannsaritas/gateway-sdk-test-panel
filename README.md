@@ -10,7 +10,7 @@ The address keeps the open tab (`#panel-sdk`, `#embedded-signup-sdk`), so a link
 
 ## Panel SDK
 
-- The SDK loads from the CDN through a script tag in `index.html`.
+- The SDK loads from the CDN through the script tag in section 1's `index.html` (`SDK_URL` by default).
 - The **Setup guide** tab comes first. It uses screenshots of the Gateway panel to show where
   each value lives, and where to add the page's address under Allowed Origins. The page opens
   on it until a publishable key is saved, then on **Test**.
@@ -49,6 +49,14 @@ greyed out until the text changes. Pressing it saves the file and, when connecte
 once; `gateway.js` creates the panel again, so Insight and the popups run with it. Then the button
 greys out again. Before **Connect**, saved code runs when you connect.
 
+- `index.html` is an editor too, on both tabs: change the script tag's address to try another SDK
+  version (a new release, a beta) and press **Kaydet**. The page swaps the SDK in place, without a
+  reload: it removes the old `window.GatewayPanel` (or `GatewayEmbeddedSignup`), loads the new
+  script and, when connected, runs the code again with it; the secret key stays. If the address
+  does not load, the old SDK keeps working and the error shows under the editor. The address is
+  saved in that browser only; **Sıfırla** goes back to `.env`'s (`SDK_URL`, `ES_SDK_URL`). A new
+  release can stay in `.env` for everyone instead. The old copy's code stays in memory until the
+  page reloads, so reload the page for a clean run of a version.
 - Add any `init` option (`theme`, `assets`, `customCssUrl`, `customTemplateLibraryUrl`, `debug`) or
   launch option (`cards`, `chartMetric`, `texts`, `styles`, `features`…) and run.
 - `WhatsAppInsight.jsx`'s `export default` is the component the section draws. The buttons in the
@@ -82,7 +90,7 @@ to `init` in `gateway.js` and save it. The library opens from the create popup's
 ## Embedded Signup SDK
 
 The second tab tries the Embedded Signup SDK (`window.GatewayEmbeddedSignup`), loaded from the CDN
-(`ES_SDK_URL`, v1.0.7 by default) by its own script tag in `index.html`.
+(`ES_SDK_URL`, v1.0.7 by default) through the script tag in its own section 1 `index.html`.
 
 - Like the Panel SDK tab, it starts with its **Setup guide** (the first four steps), then **Test**.
 - The **Test** tab has two fields: publishable key and secret key. They are the same organization
@@ -145,8 +153,9 @@ Open the `https://….ngrok-free.dev` address ngrok prints.
 
 | File | |
 |---|---|
-| `index.html` | The SDKs' script tags (`SDK_URL`, `ES_SDK_URL`) |
+| `index.html`, `public/favicon.svg` | The page, and its tab icon (also `favicon-32.png`, `apple-touch-icon.png`) |
 | `vite.config.js` | Both session endpoints, the served files and `.env` settings |
+| `src/main.jsx`, `src/sdkScripts.js` | Loads both SDKs from their `index.html` editors' script tags (`.env`'s addresses unless edited), then the app; swaps an SDK in place on Kaydet / Sıfırla |
 | `src/Root.jsx` | The Panel SDK / Embedded Signup SDK tabs |
 | `src/App.jsx` | Panel SDK: the key fields, the sections, running the editors, the event log |
 | `src/SignupApp.jsx` | Embedded Signup SDK: the key fields, the connect button, the last result, the editors |
@@ -167,9 +176,9 @@ response and every `onError` error. The terminal prints each session request as
 
 | Variable | |
 |---|---|
-| `SDK_URL` | The SDK's CDN address. Default: `…/gateway-panel-sdk/v0.1.0/sdk.js` |
+| `SDK_URL` | The SDK's CDN address, `index.html`'s starting code. Default: `…/gateway-panel-sdk/v1.0.1-beta/sdk.js` |
 | `API_BASE_URL` | The SDK's `apiBaseUrl`, for the page and the session endpoint alike. Empty means production (`https://public-api.gateway.connexease.com/api/v1/sdk`). Must be `https`, or `http` for localhost only |
-| `ES_SDK_URL` | The Embedded Signup SDK's CDN address. Default: `…/embedded-signup/v1.0.7/sdk.js` |
+| `ES_SDK_URL` | The Embedded Signup SDK's CDN address, its `index.html`'s starting code. Default: `…/embedded-signup/v1.0.7/sdk.js` |
 | `ES_API_BASE_URL` | The Embedded Signup SDK's `apiBaseUrl`, an origin (the SDK adds `/api/v1/wa/embedded-signup/…`). Empty means `API_BASE_URL` without `/api/v1/sdk`, so production by default. Must be `https`, or `http` for localhost only |
 | `DEBUG` | `true` prints the SDK's logs in the browser console |
 | `PORT` | `4000` by default. Allowed Origins must list `http://localhost:<PORT>`, or the tunnel's address |

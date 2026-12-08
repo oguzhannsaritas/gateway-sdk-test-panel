@@ -27,7 +27,10 @@ export function Root() {
     return (
         <>
             <nav className="sdk-tabs" aria-label="SDK">
-                <span className="brand">Connexease SDK · Test paneli</span>
+                <span className="brand">
+                    <img src="/favicon.svg" alt="" width="28" height="28" />
+                    Connexease SDK · Test paneli
+                </span>
                 <div className="sdk-switch" role="tablist">
                     {SDKS.map((item) => (
                         <button

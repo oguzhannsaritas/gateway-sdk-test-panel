@@ -3,6 +3,7 @@ import {
     signupConfig as config,
     esdk,
     esdkForCode,
+    takeLoadedSdk,
     log,
     onLog,
     history,
@@ -13,15 +14,17 @@ import {
 import { CodeBlock } from './CodeBlock.jsx';
 import { Guide } from './Guide.jsx';
 import { FILES, importsFor, runModule } from './playground.jsx';
-import { readStored, store, without } from './storage.js';
-import { signupScriptSnippet, signupSnippet, signupBackendSnippet } from './snippets.js';
+import { readStored, store, without, readSession, storeSession } from './storage.js';
+import { signupSnippet, signupBackendSnippet } from './snippets.js';
+import { SDK_SCRIPTS, loadedFrom, scriptSrc, swapSdk } from './sdkScripts.js';
 import defaultCss from './defaults/embedded-signup.css?raw';
 
 // Kept in this browser: the publishable key and the editors' saved text. The secret key is kept
 // nowhere: only in memory while the page is open.
 const SAVED = 'gateway-panel-sdk-test:signup-keys';
 const PANEL_SAVED = 'gateway-panel-sdk-test:keys'; // the Panel SDK tab's: the same organization's key
-const EDITS = 'gateway-panel-sdk-test:signup-edits';
+const EDITS = SDK_SCRIPTS.signup.storeKey;
+const TAB = 'gateway-panel-sdk-test:signup-tab'; // sessionStorage: a reload keeps the open tab
 const PLACEHOLDER = 'pb_xxxx';
 
 /** The stylesheet customCssUrl can point at, served by this site (section 3). */
@@ -32,7 +35,7 @@ const initialKey = saved.publishableKey ?? readStored(PANEL_SAVED).publishableKe
 
 /** The editors' starting code for this key. */
 function startingCode(publishableKey) {
-    return { signup: signupSnippet({ ...config, publishableKey }), css: defaultCss };
+    return { html: SDK_SCRIPTS.signup.starting, signup: signupSnippet({ ...config, publishableKey }), css: defaultCss };
 }
 
 /** Edited code keeps working after a new key: the old key in it becomes the new one. */
@@ -44,7 +47,10 @@ function withKey(edits, from, to) {
 }
 
 export function SignupApp() {
-    const [tab, setTab] = useState(saved.publishableKey ? 'test' : 'guide');
+    const [tab, setTab] = useState(() => {
+        const kept = readSession(TAB);
+        return kept === 'guide' || kept === 'test' ? kept : saved.publishableKey ? 'test' : 'guide';
+    });
     const [events, setEvents] = useState(() => [...history]);
     const [form, setForm] = useState({ publishableKey: initialKey, secretKey: '' });
     const [connection, setConnection] = useState(null); // { publishableKey }
@@ -52,6 +58,7 @@ export function SignupApp() {
     const [drafts, setDrafts] = useState({});
     const [program, setProgram] = useState({}); // { widget, connectWhatsApp } or { error }
     const [fileError, setFileError] = useState(null);
+    const [scriptError, setScriptError] = useState(null);
     const [running, setRunning] = useState(false);
     const [result, setResult] = useState(null);
     const secretKey = useRef('');
@@ -62,6 +69,7 @@ export function SignupApp() {
     useEffect(() => onResult(setResult), []);
     useEffect(() => addSecretKeyToSignupSessions(() => secretKey.current), []);
     useEffect(() => store(EDITS, edits), [edits]);
+    useEffect(() => storeSession(TAB, tab), [tab]);
 
     // The server keeps saved files in memory only: send this browser's again.
     useEffect(() => {
@@ -186,6 +194,49 @@ export function SignupApp() {
         if (programRef.current.widget) run();
     };
 
+    /**
+     * Loads the SDK from another address in place (no page reload) and, when connected, runs
+     * embedded-signup.js again with it. Returns false and shows the message under index.html if
+     * the address did not load: the SDK already on the page keeps working.
+     */
+    const loadSdkFrom = async (url, edited) => {
+        if (url === loadedFrom.signup.url) return true;
+        log('', `SDK yükleniyor: ${url}`);
+        try {
+            await swapSdk('signup', url, edited);
+        } catch (error) {
+            setScriptError(error.message);
+            log('error', error.message);
+            return false;
+        }
+        takeLoadedSdk();
+        if (connection) run();
+        return true;
+    };
+
+    /** Kaydet on index.html: a new address swaps the SDK, then the text is kept. */
+    const saveScript = async () => {
+        const text = shownCode('html');
+        let url;
+        try {
+            url = scriptSrc(text);
+        } catch (error) {
+            return setScriptError(error.message);
+        }
+        const sameUrl = url === loadedFrom.signup.url;
+        if (!(await loadSdkFrom(url, text !== starting.html))) return;
+        keep('html', text);
+        setScriptError(null);
+        if (sameUrl) log('ok', 'index.html kaydedildi; SDK adresi aynı.');
+    };
+
+    const resetScript = async () => {
+        if (!(await loadSdkFrom(SDK_SCRIPTS.signup.defaultUrl, false))) return;
+        setEdits(without('html'));
+        setDrafts(without('html'));
+        setScriptError(null);
+    };
+
     /** The button: runs connectWhatsApp(), which resolves when the flow ends. */
     const launch = () => {
         const fn = program.connectWhatsApp;
@@ -250,14 +301,15 @@ export function SignupApp() {
 
                 <h2>1. SDK'yı yükleyin ve başlatın</h2>
                 <p className="explain">
-                    Script etiketi <code>window.GatewayEmbeddedSignup</code>'ı kurar. <code>init</code> bir kez çağrılır ve
+                    Script etiketi <code>window.GatewayEmbeddedSignup</code>'ı kurar. Yeni bir sürümü denemek için adresi
+                    değiştirip kaydedin: SDK sayfa yenilenmeden o sürümle değişir, bağlıysanız kod yeni sürümle yeniden çalışır. <code>init</code> bir kez çağrılır ve
                     arka planda preflight gönderir; <code>launch</code> butondan akışı açar, <code>fetchSessionToken</code>{' '}
                     o anda backend'inizden token ister. init'e eklenebilecekler: <code>theme</code> (<code>'blue'</code>,{' '}
                     <code>'orange'</code>, <code>'purple'</code> ya da token nesnesi), <code>colorScheme</code>,{' '}
                     <code>logoUrl</code>, <code>assets</code>, <code>customCssUrl</code>, <code>debug</code>. launch'a:{' '}
                     <code>isCoexistence</code>, <code>isCloudApi</code>, <code>connectionType</code>, <code>locale</code>.
                 </p>
-                <CodeBlock title="index.html" code={signupScriptSnippet(values)} />
+                <CodeBlock title="index.html" {...editor('html')} onSave={saveScript} onReset={resetScript} error={scriptError} />
                 <CodeBlock title={FILES.signup} {...editor('signup')} onSave={saveCode} onReset={resetCode} error={program.error} />
 
                 <h2>2. Akışı başlatın</h2>
